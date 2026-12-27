@@ -1,0 +1,58 @@
+# bt production stack on the VPS (/docker/bt). The web app has no host port: Caddy joins the
+# "bt_edge" network and sends https://bt.aijaz.cloud to bt-web-1:8000.
+name: bt
+
+x-logging: &logging
+  options: { max-size: 10m, max-file: "5" }
+
+services:
+  web:
+    build: .
+    image: bt:latest
+    init: true
+    restart: unless-stopped
+    env_file: .env
+    volumes:
+      - ./data:/data
+    networks: [default, edge]
+    logging: *logging
+
+  worker:
+    image: bt:latest
+    init: true
+    restart: unless-stopped
+    env_file: .env
+    command: ["python", "-m", "app.worker"]
+    volumes:
+      - ./data:/data
+    depends_on: [web]
+    stop_grace_period: 20s
+    logging: *logging
+
+  backup:
+    image: bt:latest
+    init: true
+    restart: unless-stopped
+    user: "10001"
+    volumes:
+      - ./data:/data
+      - ./backups:/backups
+    command:
+      - python
+      - -c
+      - |
+        import sqlite3, time, os, glob, datetime
+        while True:
+            time.sleep(3600)
+            day = datetime.date.today().isoformat()
+            dst = f"/backups/bt-{day}.sqlite3"
+            if os.path.exists("/data/bt.sqlite3") and not os.path.exists(dst):
+                src = sqlite3.connect("/data/bt.sqlite3"); out = sqlite3.connect(dst + ".part")
+                src.backup(out); out.close(); src.close(); os.replace(dst + ".part", dst)
+            for f in sorted(glob.glob("/backups/bt-*.sqlite3"))[:-14]:
+                os.remove(f)
+    logging: *logging
+
+networks:
+  edge:
+    name: bt_edge

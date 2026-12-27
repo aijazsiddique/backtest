@@ -32,6 +32,8 @@ from .live import risk
 async def lifespan(_app):
     ensure_dirs()
     db.init()
+    if not db.q1("SELECT 1 FROM users") and settings.setup_code:
+        print(f"bt: no account yet. First-login setup code: {settings.setup_code}", flush=True)
     yield
 
 

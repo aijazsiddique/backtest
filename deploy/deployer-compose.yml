@@ -1,0 +1,32 @@
+# Hostinger Docker Manager project "bt-deployer". Each Start pulls the latest code of the public repo
+# aijazsiddique/backtest, builds and restarts the bt project in /docker/bt, and makes sure Caddy serves
+# bt.aijaz.cloud. Then it exits. Secrets stay in /docker/bt/.env; data in /docker/bt/data.
+services:
+  deployer:
+    image: docker:27-cli
+    restart: "no"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - /docker:/docker
+    environment:
+      REPO: https://github.com/aijazsiddique/backtest.git
+      BRANCH: main
+    command:
+      - sh
+      - -c
+      - |
+        set -e
+        apk add --no-cache -q git python3 openssl bash curl >/dev/null
+        SRC=/docker/bt-deployer/src
+        if [ -d $$SRC/.git ]; then
+          git -C $$SRC fetch -q --depth 1 origin $$BRANCH
+          git -C $$SRC reset -q --hard FETCH_HEAD
+        else
+          mkdir -p /docker/bt-deployer
+          git clone -q --depth 1 -b $$BRANCH "$$REPO" $$SRC
+        fi
+        echo "Deploying commit $$(git -C $$SRC rev-parse --short HEAD)"
+        tar czf /tmp/bt.tgz -C $$SRC --exclude=.git .
+        bash $$SRC/deploy/remote-deploy.sh
+        bash $$SRC/deploy/caddy-setup.sh
+        echo "DEPLOY OK"
