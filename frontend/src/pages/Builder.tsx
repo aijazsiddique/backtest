@@ -65,7 +65,7 @@ export default function Builder() {
   return (
     <div className="stack">
       <div className="topbar">
-        <div className="row"><input style={{ fontSize: 18, fontWeight: 650, minWidth: 320 }} value={spec.name} onChange={(e) => up(["name"], e.target.value)} /></div>
+        <div className="row" style={{ flex: "1 1 280px" }}><input className="namefield" aria-label="Strategy name" value={spec.name} onChange={(e) => up(["name"], e.target.value)} /></div>
         <div className="row">
           {id && <button onClick={() => nav(`/runs?strategy=${id}`)}>Backtest / optimize</button>}
           {id && <button onClick={() => nav(`/trading?strategy=${id}`)}>Paper trade</button>}
@@ -78,7 +78,7 @@ export default function Builder() {
         <label>Index<select value={spec.underlying} onChange={(e) => up(["underlying"], e.target.value)}><option>NIFTY</option><option>SENSEX</option></select></label>
         <label>Timeframe<select value={spec.timeframe} onChange={(e) => up(["timeframe"], Number(e.target.value))}>
           {[1, 2, 3, 5, 10, 15, 30, 60, 75].map((x) => <option key={x} value={x}>{x} min</option>)}</select></label>
-        <label>Side<select value={spec.leg.side} onChange={(e) => up(["leg", "side"], e.target.value)}>
+        <label className="wide">Side<select value={spec.leg.side} onChange={(e) => up(["leg", "side"], e.target.value)}>
           <option value="buy">Buy options (CE on bullish, PE on bearish)</option><option value="sell">Sell options (PE on bullish, CE on bearish)</option></select></label>
         <label>Lots<NumField v={spec.leg.lots} params={paramNames} onChange={(v) => up(["leg", "lots"], v)} /></label>
       </div>
@@ -88,9 +88,11 @@ export default function Builder() {
       </div>
       {tab === "rules" && (
         <div className="grid g2">
-          <div className="card stack"><h2 className="pos">Bullish entry (when all/any are true at a bar close)</h2>
+          <div className="card stack"><h2 className="pos">Bullish entry</h2>
+            <p className="muted" style={{ margin: 0 }}>Checked when each bar closes.</p>
             <GroupEdit g={spec.long} cat={cat.data} params={paramNames} onChange={(g) => up(["long"], g)} /></div>
           <div className="card stack"><h2 className="neg">Bearish entry</h2>
+            <p className="muted" style={{ margin: 0 }}>Checked when each bar closes.</p>
             <GroupEdit g={spec.short} cat={cat.data} params={paramNames} onChange={(g) => up(["short"], g)} /></div>
         </div>)}
       {tab === "leg" && <LegExits spec={spec} up={up} params={paramNames} />}
@@ -113,7 +115,7 @@ function NumField({ v, params, onChange, step }: { v: Num; params: string[]; onC
       ) : (
         <input className="n" type="number" step={step ?? "any"} value={v as number} style={{ width: 80 }} onChange={(e) => onChange(Number(e.target.value))} />
       )}
-      {!isParam && params.length > 0 && <select value="" title="use a parameter" style={{ width: 34 }} onChange={(e) => e.target.value && onChange({ param: e.target.value })}>
+      {!isParam && params.length > 0 && <select className="parampick" value="" title="Use a parameter" aria-label="Use a parameter" onChange={(e) => e.target.value && onChange({ param: e.target.value })}>
         <option value="">$</option>{params.map((p) => <option key={p} value={p}>${p}</option>)}</select>}
     </span>
   );
@@ -154,7 +156,7 @@ function CondEdit({ c, cat, params, onChange }: { c: Cond; cat: any; params: str
       <span className="muted" title="true on any of the last N bars">within</span>
       <input type="number" min={1} style={{ width: 52 }} value={c.within ?? 1} onChange={(e) => onChange({ ...c, within: Number(e.target.value) })} />
       <span className="muted">bars</span>
-      <button className="small ghost" onClick={() => onChange(null)}>✕</button>
+      <button className="small ghost" aria-label="Remove condition" onClick={() => onChange(null)}>Remove</button>
     </div>
   );
 }
@@ -273,13 +275,13 @@ function Params({ spec, up }: any) {
   return (
     <div className="card stack">
       <p className="muted" style={{ margin: 0 }}>A parameter is a named number. Use it in any field with the <code>$</code> picker; the optimizer searches its range.</p>
-      <table><thead><tr><th>Name</th><th>Default</th><th>Min</th><th>Max</th><th>Step</th><th>Whole number</th><th></th></tr></thead>
+      <div className="tablescroll"><table><thead><tr><th>Name</th><th>Default</th><th>Min</th><th>Max</th><th>Step</th><th>Whole number</th><th></th></tr></thead>
         <tbody>{ps.map((p, i) => (
           <tr key={i}><td><input value={p.name} onChange={(e) => set(i, "name", e.target.value.replace(/[^a-zA-Z0-9_]/g, ""))} /></td>
             {["default", "min", "max", "step"].map((k) => <td key={k}><input type="number" step="any" style={{ width: 90 }} value={p[k] ?? ""}
               onChange={(e) => set(i, k, e.target.value === "" ? null : Number(e.target.value))} /></td>)}
             <td><input type="checkbox" checked={p.is_int} onChange={(e) => set(i, "is_int", e.target.checked)} /></td>
-            <td><button className="small ghost" onClick={() => up(["params"], ps.filter((_, j) => j !== i))}>✕</button></td></tr>))}</tbody></table>
+            <td><button className="small ghost" onClick={() => up(["params"], ps.filter((_, j) => j !== i))}>✕</button></td></tr>))}</tbody></table></div>
       <div><button onClick={() => up(["params"], [...ps, { name: `p${ps.length + 1}`, default: 10, min: 5, max: 30, step: 1, is_int: true }])}>+ Parameter</button></div>
     </div>
   );

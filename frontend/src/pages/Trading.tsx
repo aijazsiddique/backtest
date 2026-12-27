@@ -69,7 +69,7 @@ export default function Trading() {
               <option value="sandbox">Upstox sandbox</option><option value="live">Live</option></select></label>
             <label>Broker account {form.mode === "paper" || form.mode === "shadow" ? "(for live prices)" : ""}<select value={form.account_id} onChange={(e) => set("account_id", e.target.value)}>
               <option value="">{form.mode === "paper" || form.mode === "shadow" ? "Default data account" : "Choose…"}</option>
-              {accts.map((a: any) => <option key={a.id} value={a.id}>{a.broker} · {a.label}</option>)}</select></label>
+              {accts.map((a: any) => <option key={a.id} value={a.id}>{a.broker}: {a.label}</option>)}</select></label>
           </div>
           <div className="note">{MODE_HELP[form.mode]}</div>
           {spec?.params?.length > 0 && <div><h3>Parameters</h3><div className="row">{spec.params.map((p: any) => (
@@ -82,14 +82,14 @@ export default function Trading() {
       <div className="card">
         {deps.data?.deployments?.length === 0 && <div className="empty">Nothing deployed yet. Paper trade a strategy for a few weeks before going live.</div>}
         {deps.data?.deployments?.length > 0 && (
-          <table><thead><tr><th>Name</th><th>Mode</th><th>Status</th><th>Today</th><th>Position</th><th>Last signal check</th></tr></thead>
+          <div className="tablescroll"><table><thead><tr><th>Name</th><th>Mode</th><th>Status</th><th>Today</th><th>Position</th><th>Last signal check</th></tr></thead>
             <tbody>{deps.data.deployments.map((d: any) => (
               <tr key={d.id} className="click" onClick={() => nav(`/trading/${d.id}`)}>
                 <td>{d.name}</td><td><ModeBadge mode={d.mode} armed={d.armed_today} /></td>
                 <td><span className={"badge " + (d.status === "running" ? "green" : "")}>{d.status}</span></td>
                 <td className={d.day_pnl >= 0 ? "pos" : "neg"}>{inr(d.day_pnl)}</td>
                 <td>{d.open_position ? `${d.open_position.symbol} @ ${d.open_position.entry_price}` : <span className="muted">flat</span>}</td>
-                <td className="muted">{d.state?.last_signal?.time?.slice(0, 16) || "–"}</td></tr>))}</tbody></table>)}
+                <td className="muted">{d.state?.last_signal?.time?.slice(0, 16) || "–"}</td></tr>))}</tbody></table></div>)}
       </div>
       <p className="muted">Live orders need your VPS address registered as the static IP in each broker's developer settings (see <Link to="/settings">Settings</Link>).</p>
     </div>

@@ -25,7 +25,7 @@ export default function DeploymentView() {
   return (
     <div className="stack">
       <div className="topbar">
-        <div><h1>{d.name}</h1><p className="sub"><ModeBadge mode={d.mode} armed={armedToday} /> <span className={"badge " + (d.status === "running" ? "green" : "")}>{d.status}</span> · {MODE_HELP[d.mode]}</p></div>
+        <div><h1>{d.name}</h1><p className="sub"><ModeBadge mode={d.mode} armed={armedToday} /> <span className={"badge " + (d.status === "running" ? "green" : "")}>{d.status}</span> {MODE_HELP[d.mode]}</p></div>
         <div className="row">
           {d.status !== "running" ? <button className="primary" onClick={() => act("start")}>Start</button> : <button onClick={() => act("stop")}>Stop</button>}
           {open && <button className="danger" onClick={() => confirm(`Close ${open.symbol} now?`) && act("close")}>Close position</button>}
@@ -51,9 +51,9 @@ export default function DeploymentView() {
         <div className="stat"><div className="k">Last bar checked</div><div className="v" style={{ fontSize: 14 }}>{d.state?.last_signal?.time?.slice(0, 16) || "–"}
           {d.state?.last_signal && <span className="muted"> {d.state.last_signal.long ? "bullish" : d.state.last_signal.short ? "bearish" : "no signal"}</span>}</div></div>
       </div>
-      {open && <div className="card"><h2>Open position</h2><table><tbody><tr>
+      {open && <div className="card"><h2>Open position</h2><div className="tablescroll"><table><tbody><tr>
         <td>{open.side === "sell" ? "Short" : "Long"} {open.qty} {open.symbol}</td><td>entry {num(open.entry_price)} at {open.entry_time?.slice(11, 16)}</td>
-        <td>stop {open.stop ? num(open.stop) : "–"}</td><td>target {open.target ? num(open.target) : "–"}</td><td>best {num(open.best)}</td></tr></tbody></table></div>}
+        <td>stop {open.stop ? num(open.stop) : "–"}</td><td>target {open.target ? num(open.target) : "–"}</td><td>best {num(open.best)}</td></tr></tbody></table></div></div>}
       {edit && <EditCard d={d} edit={edit} setEdit={setEdit} accounts={brokers.data?.accounts || []} onSaved={() => { setEdit(null); det.reload(); }} />}
       <div className="card"><h2>Trades</h2>{closed.length === 0 ? <div className="muted">No closed trades yet.</div> :
         <div className="tablewrap"><table><thead><tr><th>Entry</th><th>Contract</th><th>Qty</th><th>In</th><th>Out</th><th>Exit</th><th>Why</th><th>Net</th></tr></thead>
@@ -90,7 +90,7 @@ function EditCard({ d, edit, setEdit, accounts, onSaved }: any) {
         <label>Mode<select value={edit.mode} onChange={(e) => setEdit({ ...edit, mode: e.target.value })}>
           <option value="paper">Paper</option><option value="shadow">Shadow</option><option value="sandbox">Upstox sandbox</option><option value="live">Live</option></select></label>
         <label>Account<select value={edit.account_id} onChange={(e) => setEdit({ ...edit, account_id: e.target.value })}>
-          <option value="">Default data account</option>{accounts.map((a: any) => <option key={a.id} value={a.id}>{a.broker} · {a.label}</option>)}</select></label>
+          <option value="">Default data account</option>{accounts.map((a: any) => <option key={a.id} value={a.id}>{a.broker}: {a.label}</option>)}</select></label>
       </div>
       {Object.keys(edit.params || {}).length > 0 && <div className="row">{Object.entries(edit.params).map(([k, v]: any) => (
         <label key={k}>${k}<input type="number" step="any" style={{ width: 90 }} value={v} onChange={(e) => setEdit({ ...edit, params: { ...edit.params, [k]: Number(e.target.value) } })} /></label>))}</div>}

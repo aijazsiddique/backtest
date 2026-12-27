@@ -4,11 +4,12 @@ import {
 } from "lightweight-charts";
 
 const base = {
-  layout: { background: { type: ColorType.Solid, color: "#111827" }, textColor: "#8b98ab", fontSize: 11 },
-  grid: { vertLines: { color: "#1b2536" }, horzLines: { color: "#1b2536" } },
-  rightPriceScale: { borderColor: "#243044" },
-  timeScale: { borderColor: "#243044", timeVisible: true, secondsVisible: false },
+  layout: { background: { type: ColorType.Solid, color: "#FFFFFF" }, textColor: "#5B635E", fontFamily: "IBM Plex Sans, system-ui, sans-serif", fontSize: 11 },
+  grid: { vertLines: { color: "#EEF0EC" }, horzLines: { color: "#EEF0EC" } },
+  rightPriceScale: { borderColor: "#DDE0DA" },
+  timeScale: { borderColor: "#DDE0DA", timeVisible: true, secondsVisible: false },
   crosshair: { mode: 0 },
+  localization: { locale: "en-IN" },
   autoSize: true,
 };
 
@@ -39,7 +40,7 @@ export function CandleChart({ candles, markers = [], lines = [], small = false }
 }) {
   return useChart((c) => {
     const s = c.addSeries(CandlestickSeries, {
-      upColor: "#34d399", downColor: "#f87171", borderVisible: false, wickUpColor: "#34d399", wickDownColor: "#f87171",
+      upColor: "#1B7046", downColor: "#B3362C", borderVisible: false, wickUpColor: "#1B7046", wickDownColor: "#B3362C",
     });
     s.setData(candles.map((k) => ({ ...k, time: t(k.time) })));
     if (markers.length) {
@@ -53,7 +54,7 @@ export function CandleChart({ candles, markers = [], lines = [], small = false }
 
 export function EquityChart({ points }: { points: { time: string; equity: number }[] }) {
   return useChart((c) => {
-    const s = c.addSeries(LineSeries, { color: "#34d399", lineWidth: 2 });
+    const s = c.addSeries(LineSeries, { color: "#1B1F1D", lineWidth: 2 });
     const seen = new Set<number>();
     const data = [];
     for (const p of points) {
@@ -63,14 +64,14 @@ export function EquityChart({ points }: { points: { time: string; equity: number
       data.push({ time: t(sec), value: p.equity });
     }
     s.setData(data.sort((a, b) => (a.time as number) - (b.time as number)));
-    s.createPriceLine({ price: 0, color: "#475569", lineWidth: 1, lineStyle: 2, axisLabelVisible: false, title: "" });
+    s.createPriceLine({ price: 0, color: "#9AA19C", lineWidth: 1, lineStyle: 2, axisLabelVisible: false, title: "" });
   }, [points], true);
 }
 
 export function BarsChart({ rows }: { rows: { label: string; value: number }[] }) {
   return useChart((c) => {
     const s = c.addSeries(HistogramSeries, {});
-    s.setData(rows.map((r, i) => ({ time: t(i * 86400 * 31), value: r.value, color: r.value >= 0 ? "#34d399" : "#f87171" })));
+    s.setData(rows.map((r, i) => ({ time: t(i * 86400 * 31), value: r.value, color: r.value >= 0 ? "#1B7046" : "#B3362C" })));
     c.applyOptions({ timeScale: { tickMarkFormatter: (x: number) => rows[Math.round(x / (86400 * 31))]?.label ?? "" } } as any);
   }, [rows], true);
 }

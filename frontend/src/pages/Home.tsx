@@ -36,23 +36,23 @@ export default function Home() {
         <div className="card">
           <div className="row spread"><h2>Running now</h2><Link to="/trading">All strategies</Link></div>
           {running.length === 0 ? <div className="muted">Nothing is running.</div> : (
-            <table><thead><tr><th>Name</th><th>Mode</th><th>Today</th><th>Position</th></tr></thead><tbody>
+            <div className="tablescroll"><table><thead><tr><th>Name</th><th>Mode</th><th>Today</th><th>Position</th></tr></thead><tbody>
               {running.map((d: any) => (
                 <tr key={d.id}><td><Link to={`/trading/${d.id}`}>{d.name}</Link></td>
                   <td><ModeBadge mode={d.mode} armed={d.armed_today} /></td>
                   <td className={d.day_pnl >= 0 ? "pos" : "neg"}>{inr(d.day_pnl)}</td>
                   <td>{d.open_position ? d.open_position.symbol : <span className="muted">flat</span>}</td></tr>
-              ))}</tbody></table>)}
+              ))}</tbody></table></div>)}
         </div>
         <div className="card">
           <div className="row spread"><h2>Data on hand</h2><Link to="/data">Manage</Link></div>
-          <table><thead><tr><th></th><th>Index</th><th>Futures</th><th>Option expiries</th></tr></thead><tbody>
+          <div className="tablescroll"><table><thead><tr><th></th><th>Index</th><th>Futures</th><th>Option expiries</th></tr></thead><tbody>
             {(cov.data || []).map((c) => (
               <tr key={c.underlying}><td>{c.underlying}</td>
                 <td>{c.index ? `${c.index.from.slice(0, 10)} → ${c.index.to.slice(0, 10)}` : <span className="muted">none</span>}</td>
                 <td>{c.fut ? `${c.fut.months} months` : <span className="muted">none</span>}</td>
                 <td>{c.options.expiries_with_data || <span className="muted">none</span>}</td></tr>
-            ))}</tbody></table>
+            ))}</tbody></table></div>
         </div>
       </div>
       <div className="card">
@@ -65,7 +65,7 @@ export default function Home() {
 
 export function ModeBadge({ mode, armed }: { mode: string; armed?: boolean }) {
   const cls = mode === "live" ? (armed ? "red" : "amber") : mode === "paper" ? "blue" : "";
-  return <span className={"badge " + cls}>{mode}{mode === "live" ? (armed ? " · armed" : " · not armed") : ""}</span>;
+  return <span className={"badge " + cls}>{mode}{mode === "live" ? (armed ? ", armed" : ", not armed") : ""}</span>;
 }
 
 export function StatusBadge({ s }: { s: string }) {
@@ -76,7 +76,7 @@ export function StatusBadge({ s }: { s: string }) {
 export function RunsTable({ rows }: { rows: any[] }) {
   if (!rows.length) return <div className="muted">No runs yet.</div>;
   return (
-    <table><thead><tr><th>#</th><th>Run</th><th>Status</th><th>Net P&amp;L</th><th>Trades</th><th>Win %</th><th>Started</th></tr></thead>
+    <div className="tablescroll"><table><thead><tr><th>#</th><th>Run</th><th>Status</th><th>Net P&amp;L</th><th>Trades</th><th>Win %</th><th>Started</th></tr></thead>
       <tbody>{rows.map((r) => (
         <tr key={r.id}><td>{r.id}</td>
           <td><Link to={`/runs/${r.id}`}>{r.title || r.kind}</Link></td>
@@ -84,6 +84,6 @@ export function RunsTable({ rows }: { rows: any[] }) {
           <td className={(r.metrics?.net_pnl ?? 0) >= 0 ? "pos" : "neg"}>{r.metrics ? inr(r.metrics.net_pnl) : ""}</td>
           <td>{r.metrics?.trades ?? ""}</td><td>{r.metrics ? r.metrics.win_rate + "%" : ""}</td>
           <td className="muted">{when(r.created)}</td></tr>
-      ))}</tbody></table>
+      ))}</tbody></table></div>
   );
 }

@@ -3,13 +3,14 @@ import { useSearchParams } from "react-router-dom";
 import { api, when } from "../api";
 import { useApi } from "../hooks";
 
-export default function Settings() {
+export default function Settings({ user, onLogout }: { user?: string; onLogout?: () => void }) {
   const [sp] = useSearchParams();
   const b = useApi<any>("/api/brokers");
   const events = useApi<any[]>("/api/events?limit=60", 10000);
   return (
     <div className="stack">
-      <div className="topbar"><div><h1>Settings</h1><p className="sub">Broker accounts, login security and trading costs.</p></div></div>
+      <div className="topbar"><div><h1>Settings</h1><p className="sub">Broker accounts, login security and trading costs.</p></div>
+        <button className="only-mobile" onClick={onLogout}>Log out {user}</button></div>
       {sp.get("broker_ok") && <div className="ok">Upstox login worked. The token lasts until 3:30 AM IST.</div>}
       {sp.get("broker_error") && <div className="alert">Upstox login did not finish ({sp.get("broker_error")?.replace("_", " ")}). Try again from the account below.</div>}
       <Brokers b={b} />
@@ -54,7 +55,7 @@ function Account({ a, fields, run }: any) {
   return (
     <div className="rule stack">
       <div className="row spread">
-        <div className="row"><b>{a.broker === "upstox" ? "Upstox" : "Angel One"} · {a.label}</b>
+        <div className="row"><b>{a.broker === "upstox" ? "Upstox" : "Angel One"}: {a.label}</b>
           {a.logged_in ? <span className="badge green">logged in until {when(a.token_expires)}</span> : <span className="badge amber">not logged in today</span>}
           {a.use_for_data && <span className="badge">data source</span>}</div>
         <div className="row">
@@ -67,7 +68,7 @@ function Account({ a, fields, run }: any) {
         </div>
       </div>
       {a.last_error && <div className="muted neg">{a.last_error}</div>}
-      <div className="muted" style={{ fontSize: 12.5 }}>{a.fields.map((f: any) => `${f.label.split(" (")[0]}: ${f.is_set ? (f.value ?? "set") : "not set"}`).join(" · ")}</div>
+      <div className="muted" style={{ fontSize: 12.5 }}>{a.fields.map((f: any) => `${f.label.split(" (")[0]}: ${f.is_set ? (f.value ?? "set") : "not set"}`).join("; ")}</div>
       {editing && <AccountForm broker={a.broker} fields={fields} label={a.label} useForData={a.use_for_data} existing onCancel={() => setEditing(false)}
         onSave={(label, values, useForData) => run(async () => { await api.put(`/api/brokers/${a.id}`, { broker: a.broker, label, values, use_for_data: useForData }); setEditing(false); }, "Saved.")} />}
     </div>

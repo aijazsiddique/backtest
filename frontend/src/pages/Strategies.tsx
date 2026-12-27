@@ -21,7 +21,7 @@ export default function Strategies() {
       <div className="card">
         {list.data && list.data.length === 0 && <div className="empty">No strategies yet. Start a new one or add the example.</div>}
         {list.data && list.data.length > 0 && (
-          <table><thead><tr><th>Name</th><th>Index</th><th>Timeframe</th><th>Updated</th><th></th></tr></thead>
+          <div className="tablescroll"><table><thead><tr><th>Name</th><th>Index</th><th>Timeframe</th><th>Updated</th><th></th></tr></thead>
             <tbody>{list.data.map((s) => (
               <tr key={s.id} className="click" onClick={() => nav(`/strategies/${s.id}`)}>
                 <td>{s.name}</td><td>{s.underlying}</td><td>{s.timeframe} min</td><td className="muted">{when(s.updated)}</td>
@@ -31,7 +31,7 @@ export default function Strategies() {
                     if (!confirm(`Delete "${s.name}"?`)) return;
                     try { await api.del(`/api/strategies/${s.id}`); list.reload(); } catch (e: any) { alert(e.message); }
                   }}>Delete</button>
-                </td></tr>))}</tbody></table>)}
+                </td></tr>))}</tbody></table></div>)}
       </div>
     </div>
   );

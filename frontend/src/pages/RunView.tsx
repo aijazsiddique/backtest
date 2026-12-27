@@ -60,10 +60,10 @@ function Backtest({ r, job }: { r: any; job: any }) {
         <div className="card"><h2>By month</h2>{r.breakdowns?.monthly?.length ? <BarsChart rows={r.breakdowns.monthly.map((x: any) => ({ label: x.month, value: x.pnl }))} /> : null}</div>
       </div>
       <div className="grid g2">
-        <div className="card"><h2>By weekday</h2><table><thead><tr><th>Day</th><th>P&amp;L</th><th>Trades</th><th>Win %</th></tr></thead><tbody>
-          {(r.breakdowns?.weekday || []).map((w: any) => <tr key={w.weekday}><td>{days[w.weekday]}</td><td className={w.pnl >= 0 ? "pos" : "neg"}>{inr(w.pnl)}</td><td>{w.trades}</td><td>{w.win_rate}</td></tr>)}</tbody></table></div>
-        <div className="card"><h2>By entry hour</h2><table><thead><tr><th>Hour</th><th>P&amp;L</th><th>Trades</th></tr></thead><tbody>
-          {(r.breakdowns?.hour || []).map((w: any) => <tr key={w.hour}><td>{w.hour}:00</td><td className={w.pnl >= 0 ? "pos" : "neg"}>{inr(w.pnl)}</td><td>{w.trades}</td></tr>)}</tbody></table></div>
+        <div className="card"><h2>By weekday</h2><div className="tablescroll"><table><thead><tr><th>Day</th><th>P&amp;L</th><th>Trades</th><th>Win %</th></tr></thead><tbody>
+          {(r.breakdowns?.weekday || []).map((w: any) => <tr key={w.weekday}><td>{days[w.weekday]}</td><td className={w.pnl >= 0 ? "pos" : "neg"}>{inr(w.pnl)}</td><td>{w.trades}</td><td>{w.win_rate}</td></tr>)}</tbody></table></div></div>
+        <div className="card"><h2>By entry hour</h2><div className="tablescroll"><table><thead><tr><th>Hour</th><th>P&amp;L</th><th>Trades</th></tr></thead><tbody>
+          {(r.breakdowns?.hour || []).map((w: any) => <tr key={w.hour}><td>{w.hour}:00</td><td className={w.pnl >= 0 ? "pos" : "neg"}>{inr(w.pnl)}</td><td>{w.trades}</td></tr>)}</tbody></table></div></div>
       </div>
       {sel && <TradeChart t={sel} spec={job.params.strategy} onClose={() => setSel(null)} />}
       <div className="card"><h2>Trades <span className="muted" style={{ fontWeight: 400 }}>(click one to see it on the chart)</span></h2>
@@ -94,10 +94,10 @@ function TradeChart({ t, spec, onClose }: { t: any; spec: any; onClose: () => vo
     api.get(`/api/data/option?underlying=${spec.underlying}&expiry=${t.expiry}&strike=${t.strike}&opt_type=${t.opt_type}&day=${day}`).then(setOpt);
   }, [t]);
   const markers = useMemo(() => [
-    { time: t.entry_time, position: "belowBar", color: "#60a5fa", shape: "arrowUp", text: `in ${t.entry_price}` },
-    { time: t.exit_time, position: "aboveBar", color: t.net_pnl >= 0 ? "#34d399" : "#f87171", shape: "arrowDown", text: `out ${t.exit_price}` },
+    { time: t.entry_time, position: "belowBar", color: "#1B1F1D", shape: "arrowUp", text: `in ${t.entry_price}` },
+    { time: t.exit_time, position: "aboveBar", color: t.net_pnl >= 0 ? "#1B7046" : "#B3362C", shape: "arrowDown", text: `out ${t.exit_price}` },
   ] as any, [t]);
-  const sig = useMemo(() => [{ time: t.signal_time, position: t.direction === "long" ? "belowBar" : "aboveBar", color: "#fbbf24", shape: "circle", text: "signal" }] as any, [t]);
+  const sig = useMemo(() => [{ time: t.signal_time, position: t.direction === "long" ? "belowBar" : "aboveBar", color: "#C07F0C", shape: "circle", text: "signal" }] as any, [t]);
   return (
     <div className="card stack">
       <div className="row spread"><h2>Trade {t.n}: {t.symbol} on {day}</h2><button className="small" onClick={onClose}>Close</button></div>
@@ -127,8 +127,9 @@ function Optimize({ r, job }: { r: any; job: any }) {
   }, [r, px, py]);
   const color = (v?: number) => {
     if (v === undefined || !Number.isFinite(v)) return "transparent";
-    const t = heat.hi === heat.lo ? 0.5 : (v - heat.lo) / (heat.hi - heat.lo);
-    return `hsla(${t * 140}, 70%, 40%, 0.85)`;
+    const m = Math.max(Math.abs(heat.lo), Math.abs(heat.hi)) || 1;
+    const a = 0.08 + 0.45 * Math.min(1, Math.abs(v) / m);
+    return v >= 0 ? `rgba(27, 112, 70, ${a})` : `rgba(179, 54, 44, ${a})`;
   };
   return (
     <div className="stack">
@@ -167,11 +168,11 @@ function WalkForward({ r }: { r: any }) {
       <div className="note">Each window optimizes on its training days, then trades the next days with those parameters. The combined result below uses only those unseen test days.</div>
       <Metrics m={r.metrics} />
       <div className="card"><h2>Equity across test windows</h2>{r.breakdowns?.equity?.length ? <EquityChart points={r.breakdowns.equity} /> : <div className="muted">No trades.</div>}</div>
-      <div className="card"><h2>Windows</h2><table><thead><tr><th>#</th><th>Optimized on</th><th>Tested on</th><th>Chosen parameters</th><th>Train net</th><th>Test trades</th><th>Test net</th></tr></thead>
+      <div className="card"><h2>Windows</h2><div className="tablescroll"><table><thead><tr><th>#</th><th>Optimized on</th><th>Tested on</th><th>Chosen parameters</th><th>Train net</th><th>Test trades</th><th>Test net</th></tr></thead>
         <tbody>{r.windows.map((w: any) => <tr key={w.window}><td>{w.window}</td><td>{w.train.join(" → ")}</td><td>{w.test.join(" → ")}</td>
           <td className="mono">{Object.entries(w.params).map(([k, v]) => `${k}=${v}`).join(" ")}</td>
           <td>{w.train_metrics ? inr(w.train_metrics.net_pnl) : "–"}</td><td>{w.test_metrics.trades}</td>
-          <td className={w.test_metrics.net_pnl >= 0 ? "pos" : "neg"}>{inr(w.test_metrics.net_pnl)}</td></tr>)}</tbody></table></div>
+          <td className={w.test_metrics.net_pnl >= 0 ? "pos" : "neg"}>{inr(w.test_metrics.net_pnl)}</td></tr>)}</tbody></table></div></div>
       <div className="card"><h2>Test-window trades</h2><TradesTable trades={r.trades} /></div>
     </div>
   );

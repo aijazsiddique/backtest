@@ -69,10 +69,10 @@ export default function Runs() {
           <>
             <div><h3>Search ranges</h3>
               {!spec?.params?.length && <div className="note">This strategy has no parameters yet. Add them in the builder's Parameters tab.</div>}
-              <table><tbody>{Object.entries(space).map(([k, s]: any) => (
+              <div className="tablescroll"><table><tbody>{Object.entries(space).map(([k, s]: any) => (
                 <tr key={k}><td><label className="check"><input type="checkbox" checked={s.on} onChange={(e) => setSpace({ ...space, [k]: { ...s, on: e.target.checked } })} />${k}</label></td>
                   {["min", "max", "step"].map((f) => <td key={f}><label>{f}<input type="number" step="any" style={{ width: 90 }} value={s[f]}
-                    onChange={(e) => setSpace({ ...space, [k]: { ...s, [f]: Number(e.target.value) } })} /></label></td>)}</tr>))}</tbody></table>
+                    onChange={(e) => setSpace({ ...space, [k]: { ...s, [f]: Number(e.target.value) } })} /></label></td>)}</tr>))}</tbody></table></div>
             </div>
             <div className="grid g4">
               <label>Search<select value={form.method} onChange={(e) => set("method", e.target.value)}>

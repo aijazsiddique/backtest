@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { api } from "../api";
+import { Mark } from "../components/Mark";
 
 export default function Login({ setupNeeded, onDone }: { setupNeeded: boolean; onDone: () => void }) {
   const [username, setUsername] = useState("aijaz");
@@ -34,7 +35,7 @@ export default function Login({ setupNeeded, onDone }: { setupNeeded: boolean; o
 
   return (
     <div className="login card">
-      <div className="brand"><span className="dot" /> bt · options lab</div>
+      <div className="brand"><Mark /> Options lab</div>
       <h1>{setupNeeded ? "Set up your account" : "Log in"}</h1>
       <p className="sub" style={{ marginBottom: 14 }}>
         {setupNeeded ? "Use the one-time setup code from the app's Docker Manager logs." : "Nifty and Sensex option strategies"}

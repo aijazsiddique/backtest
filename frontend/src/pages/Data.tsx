@@ -33,11 +33,11 @@ export default function DataPage() {
         <p className="sub">1-minute index, futures and option candles stored on your server.</p></div></div>
       <div className="card">
         <h2>What's stored</h2>
-        <table><thead><tr><th></th><th>Index from</th><th>Index to</th><th>Futures months</th><th>Expiries with options</th><th>Option contracts</th></tr></thead>
+        <div className="tablescroll"><table><thead><tr><th></th><th>Index from</th><th>Index to</th><th>Futures months</th><th>Expiries with options</th><th>Option contracts</th></tr></thead>
           <tbody>{(cov.data || []).map((c) => (
             <tr key={c.underlying}><td>{c.underlying}</td><td>{c.index?.from?.slice(0, 16) ?? "–"}</td><td>{c.index?.to?.slice(0, 16) ?? "–"}</td>
               <td>{c.fut?.months ?? 0}</td><td>{c.options.expiries_with_data}{c.options.first_expiry ? ` (${c.options.first_expiry} → ${c.options.last_expiry})` : ""}</td>
-              <td>{c.options.contracts}</td></tr>))}</tbody></table>
+              <td>{c.options.contracts}</td></tr>))}</tbody></table></div>
       </div>
       <div className="grid g2">
         <div className="card stack">

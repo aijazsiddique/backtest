@@ -11,6 +11,7 @@ import RunView from "./pages/RunView";
 import Trading from "./pages/Trading";
 import DeploymentView from "./pages/DeploymentView";
 import Settings from "./pages/Settings";
+import { Mark } from "./components/Mark";
 
 export default function App() {
   const [auth, setAuth] = useState<any>(null);
@@ -23,24 +24,27 @@ export default function App() {
   }, []);
   if (!auth) return <div className="empty">Loading…</div>;
   if (!auth.logged_in) return <Login setupNeeded={auth.setup_needed} onDone={load} />;
+  const logout = async () => { await api.post("/api/auth/logout"); load(); };
+  const links: [string, string, string][] = [
+    ["/", "Overview", "Home"],
+    ["/strategies", "Strategies", "Strategies"],
+    ["/runs", "Backtests", "Tests"],
+    ["/trading", "Paper and live", "Trade"],
+    ["/data", "Market data", "Data"],
+    ["/settings", "Settings", "Settings"],
+  ];
   return (
-    <div className="shell">
-      <aside className="side">
-        <div className="brand"><span className="dot" /> bt · options lab</div>
+    <div className="app">
+      <header className="header">
+        <NavLink to="/" className="brand"><Mark /> Options lab</NavLink>
         <nav className="nav">
-          <NavLink to="/" end>Overview</NavLink>
-          <NavLink to="/strategies">Strategies</NavLink>
-          <NavLink to="/runs">Backtests &amp; optimizer</NavLink>
-          <NavLink to="/trading">Paper &amp; live</NavLink>
-          <NavLink to="/data">Market data</NavLink>
-          <NavLink to="/settings">Settings</NavLink>
+          {links.map(([to, label]) => <NavLink key={to} to={to} end={to === "/"}>{label}</NavLink>)}
         </nav>
-        <div className="grow" />
+        <span className="spacer" />
         <KillSwitch />
-        <button className="ghost small" onClick={async () => { await api.post("/api/auth/logout"); load(); }}>
-          Log out {auth.user?.username}
-        </button>
-      </aside>
+        <span className="who">{auth.user?.username}</span>
+        <button className="ghost small logout" onClick={logout}>Log out</button>
+      </header>
       <main className="main">
         <Routes>
           <Route path="/" element={<Home />} />
@@ -52,10 +56,13 @@ export default function App() {
           <Route path="/trading" element={<Trading />} />
           <Route path="/trading/:id" element={<DeploymentView />} />
           <Route path="/data" element={<DataPage />} />
-          <Route path="/settings" element={<Settings />} />
+          <Route path="/settings" element={<Settings user={auth.user?.username} onLogout={logout} />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
+      <nav className="tabbar" aria-label="Sections">
+        {links.map(([to, , short]) => <NavLink key={to} to={to} end={to === "/"}>{short}</NavLink>)}
+      </nav>
     </div>
   );
 }
@@ -75,14 +82,14 @@ function KillSwitch() {
   }, []);
   const toggle = async () => {
     if (!on) {
-      if (!confirm("KILL SWITCH: stop every strategy, disarm live trading and close all open positions now?")) return;
+      if (!confirm("Kill switch: stop every strategy, disarm live trading and close all open positions now?")) return;
     }
     const r = await api.post("/api/kill", { on: !on });
     setOn(r.kill_switch);
   };
   return (
-    <button className={"kill" + (on ? " on" : "")} onClick={toggle} title="Stops all runners and closes open positions">
-      {on ? "Kill switch ON · tap to reset" : "KILL SWITCH"}
+    <button className={"kill" + (on ? " on" : "")} onClick={toggle} title="Stops every strategy and closes open positions">
+      <span className="ring" />{on ? "Kill switch on, tap to reset" : "Kill switch"}
     </button>
   );
 }
