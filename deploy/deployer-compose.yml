@@ -1,6 +1,6 @@
 # Hostinger Docker Manager project "bt-deployer". Each Start pulls the latest code of the public repo
-# aijazsiddique/backtest, builds and restarts the bt project in /docker/bt, and makes sure Caddy serves
-# bt.aijaz.cloud. Then it exits. Secrets stay in /docker/bt/.env; data in /docker/bt/data.
+# aijazsiddique/backtest, builds and restarts the btapp project in /docker/btapp, and makes sure Caddy serves
+# bt.aijaz.cloud. Then it exits. Secrets stay in /docker/btapp/.env; data in /docker/btapp/data.
 services:
   deployer:
     image: docker:27-cli

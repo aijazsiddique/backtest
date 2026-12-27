@@ -2,7 +2,15 @@
 # Runs on the VPS (from the deployer container). Expects the new code at /tmp/bt.tgz.
 # Keeps .env (secrets), data/ (SQLite + candles) and backups/ across deploys.
 set -euo pipefail
-APP_DIR=/docker/bt
+APP_DIR=/docker/btapp
+# The first deploy used the project name "bt", which Hostinger's Docker Manager can't open (names need
+# 3+ characters). Move its secrets over once and stop it.
+if [ -f /docker/bt/docker-compose.yml ] && [ ! -f "$APP_DIR/.env" ]; then
+  mkdir -p "$APP_DIR"
+  [ -f /docker/bt/.env ] && cp -a /docker/bt/.env "$APP_DIR/.env"
+  (cd /docker/bt && docker compose down --remove-orphans) || true
+  mv /docker/bt/docker-compose.yml /docker/bt/docker-compose.yml.old || true
+fi
 mkdir -p "$APP_DIR"
 cd "$APP_DIR"
 
@@ -47,7 +55,7 @@ docker compose up -d --remove-orphans
 
 echo "Waiting for bt to be healthy..."
 for i in $(seq 1 60); do
-  s=$(docker inspect -f '{{.State.Health.Status}}' bt-web-1 2>/dev/null || echo starting)
+  s=$(docker inspect -f '{{.State.Health.Status}}' btapp-web-1 2>/dev/null || echo starting)
   if [ "$s" = healthy ]; then
     echo "bt is healthy"
     docker image prune -f >/dev/null || true

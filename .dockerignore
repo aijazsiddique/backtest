@@ -4,4 +4,4 @@ frontend/dist
 backend/static
 backend/tests
 .git
-data
+/data

@@ -1,6 +1,6 @@
-# bt production stack on the VPS (/docker/bt). The web app has no host port: Caddy joins the
-# "bt_edge" network and sends https://bt.aijaz.cloud to bt-web-1:8000.
-name: bt
+# bt production stack on the VPS (/docker/btapp). The web app has no host port: Caddy joins the
+# "bt_edge" network and sends https://bt.aijaz.cloud to btapp-web-1:8000.
+name: btapp
 
 x-logging: &logging
   options: { max-size: 10m, max-file: "5" }
@@ -23,6 +23,8 @@ services:
     restart: unless-stopped
     env_file: .env
     command: ["python", "-m", "app.worker"]
+    healthcheck:
+      disable: true
     volumes:
       - ./data:/data
     depends_on: [web]
@@ -34,6 +36,8 @@ services:
     init: true
     restart: unless-stopped
     user: "10001"
+    healthcheck:
+      disable: true
     volumes:
       - ./data:/data
       - ./backups:/backups

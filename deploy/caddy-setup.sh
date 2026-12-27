@@ -4,7 +4,7 @@
 # Idempotent. Other sites (igauto, ig, ...) are not touched.
 set -euo pipefail
 DOMAIN=bt.aijaz.cloud
-UPSTREAM=bt-web-1:8000
+UPSTREAM=btapp-web-1:8000
 CADDY=caddy-proxy-caddy-1
 COMPOSE=/docker/caddy-proxy/docker-compose.yml
 

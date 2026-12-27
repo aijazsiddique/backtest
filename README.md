@@ -41,5 +41,5 @@ Tests: `cd backend && python -m pytest -q`.
 ## Deploy
 
 Push to `main`, then Start the Docker Manager project `bt-deployer` on the VPS. Secrets live only in
-`/docker/bt/.env` on the server; data in `/docker/bt/data`; daily SQLite backups in `/docker/bt/backups`.
+`/docker/btapp/.env` on the server; data in `/docker/btapp/data`; daily SQLite backups in `/docker/btapp/backups`.
 Broker keys are entered in the app's Settings and stored encrypted.
