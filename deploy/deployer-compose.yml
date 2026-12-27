@@ -11,6 +11,7 @@ services:
     environment:
       REPO: https://github.com/aijazsiddique/backtest.git
       BRANCH: main
+      GIT_TERMINAL_PROMPT: "0"
     command:
       - sh
       - -c
