@@ -17,6 +17,13 @@ services:
       - |
         set -e
         apk add --no-cache -q git python3 openssl bash curl >/dev/null
+        n=0
+        until git ls-remote --exit-code "$$REPO" "refs/heads/$$BRANCH" >/dev/null 2>&1; do
+          n=$$((n+1))
+          if [ $$n -gt 720 ]; then echo "Gave up waiting for the repo to be public"; exit 1; fi
+          [ $$((n % 30)) -eq 1 ] && echo "Waiting for the repo to be public (checks every 10 s)..."
+          sleep 10
+        done
         SRC=/docker/bt-deployer/src
         if [ -d $$SRC/.git ]; then
           git -C $$SRC fetch -q --depth 1 origin $$BRANCH
